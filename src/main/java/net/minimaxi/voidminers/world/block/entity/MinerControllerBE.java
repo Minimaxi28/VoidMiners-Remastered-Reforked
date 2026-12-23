@@ -483,6 +483,12 @@ public class MinerControllerBE extends BlockEntity {
                 return;
             }
 
+            int maxProgress = getMaxProgress();
+            if (maxProgress <= 0) {
+                beforeReturn();
+                return;
+            }
+
             haltReason = HaltReason.NONE;
             int tickMultiplier = tickAcceleratedTicks <= 2 ? tickAcceleratedTicks : (tickAcceleratedTicks - 1) * 2;
             progress += tickMultiplier;
@@ -490,8 +496,6 @@ public class MinerControllerBE extends BlockEntity {
             energyHandler.removeEnergy((int) rfPerTick);
 
             sync();
-
-            int maxProgress = getMaxProgress();
 
             if (progress < maxProgress) {
                 beforeReturn();
@@ -782,7 +786,11 @@ public class MinerControllerBE extends BlockEntity {
     }
 
     public int getMaxProgress() {
-        return (int) (MinerConfigLoader.getInstance().getControllerConfig(name).duration() / cachedSpeedMod);
+        int duration = MinerConfigLoader.getInstance().getControllerConfig(name).duration();
+        if (duration <= 0 || cachedSpeedMod <= 0f) {
+            return 0;
+        }
+        return Math.max(1, (int) (duration / cachedSpeedMod));
     }
 
     public float getItemModifierMultiplier() {
