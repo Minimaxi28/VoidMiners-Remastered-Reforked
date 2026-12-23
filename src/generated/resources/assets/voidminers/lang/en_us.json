@@ -165,7 +165,7 @@
   "tooltip.voidminers.controller.energy": "§e⚡ ENERGY: ",
   "tooltip.voidminers.controller.generation": "⚡ GENERATION: ",
   "tooltip.voidminers.controller.halt_reason.block_before_glass": "There is a block between the Miner Controller and the Glass Panels, remove it for the Miner to work.",
-  "tooltip.voidminers.controller.halt_reason.dimension_not_ok": "§eThis miner doesn't have any recipes available for this dimension : %s§d)§e.\nCheck JEI for available recipes / dimensions.",
+  "tooltip.voidminers.controller.halt_reason.dimension_not_ok": "§eThis miner doesn't have any recipes available for this dimension : %s§d§e.\nCheck JEI for available recipes / dimensions.",
   "tooltip.voidminers.controller.halt_reason.no_bedrock_or_void_view": "Make sure that the miner can see the void / bedrock!\nThe distance does NOT matter, only that the center block can see void / bedrock.",
   "tooltip.voidminers.controller.halt_reason.no_sky_view": "Unable to see the sky, make sure there are no blocks above the Solar Panel\nDimension could also not have a \"day\" ie. The Nether / The End",
   "tooltip.voidminers.controller.halt_reason.not_enough_empty_slots": "All slots are full, the miner can't mine until it has been emptied.",

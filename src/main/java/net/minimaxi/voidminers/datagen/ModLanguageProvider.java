@@ -33,7 +33,7 @@ public class ModLanguageProvider extends LanguageProvider {
         this.add("gui.voidminers.miner", "Tier %d Miner");
         this.add("gui.voidminers.miners", "Miners");
 
-        this.add("tooltip.voidminers.controller.halt_reason.dimension_not_ok", "§eThis miner doesn't have any recipes available for this dimension : %s§d)§e.\nCheck JEI for available recipes / dimensions.");
+        this.add("tooltip.voidminers.controller.halt_reason.dimension_not_ok", "§eThis miner doesn't have any recipes available for this dimension : %s§d§e.\nCheck JEI for available recipes / dimensions.");
         this.add("tooltip.voidminers.controller.halt_reason.structure_not_found", "Structure is not correct, sneak + right-click the Controller for a guide.\nTotal needed blocks: ");
         this.add("tooltip.voidminers.controller.halt_reason.too_much_item_multiplier", "§eItem Multiplier too high, remove some of the blocks that add Item Multiplier.\nMax Item Multiplier: %d×");
         this.add("tooltip.voidminers.controller.halt_reason.block_before_glass", "There is a block between the Miner Controller and the Glass Panels, remove it for the Miner to work.");
