@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minimaxi.voidminers.world.item.MaxStorageUpgradeItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -93,47 +94,35 @@ public class MinerControllerBlock extends ColoredBlock implements EntityBlock {
             return ItemInteractionResult.sidedSuccess(pLevel.isClientSide());
         }
 
-        if (pStack.getItem().components().get(ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get()) != null) {
-            assert blockEntity != null;
-            handleUpgrade(blockEntity, pPlayer, pStack, pHand, pLevel, pState, pPos);
+        if (pStack.getItem() instanceof MaxStorageUpgradeItem) {
+            handleMaxStorageUpgrade(blockEntity, pPlayer, pStack, pHand, pLevel, pState, pPos);
             return ItemInteractionResult.CONSUME;
         }
 
         if (pStack.getItem() == ModItems.NO_LASER_UPGRADE.get()) {
-            assert blockEntity != null;
-            if (blockEntity.hasNoLaserUpgrade) {
-                pPlayer.displayClientMessage(Component.translatable("client_message.voidminers.upgrades.upgrade_already_applied"), true);
-            } else {
-                blockEntity.hasNoLaserUpgrade = true;
-            }
-
-            if (!pPlayer.getAbilities().instabuild) {
-                pStack.shrink(1);
-                pPlayer.setItemInHand(pHand, pStack);
-            }
-
+            handleNoLaserUpgrade(blockEntity, pPlayer, pStack, pHand);
             return ItemInteractionResult.CONSUME;
         }
+
+        pLevel.sendBlockUpdated(pPos, pState, pState, 3);
 
         return super.useItemOn(pStack, pState, pLevel, pPos, pPlayer, pHand, pHitResult);
     }
 
-    private void handleUpgrade(MinerControllerBE blockEntity, Player pPlayer, ItemStack pStack, InteractionHand pHand, Level pLevel, BlockState pState, BlockPos pPos) {
-        Item currentUpgradeItem = blockEntity.getUpgradeItem();
+    private void handleMaxStorageUpgrade(MinerControllerBE blockEntity, Player pPlayer, ItemStack pStack, InteractionHand pHand, Level pLevel, BlockState pState, BlockPos pPos) {
         Item newUpgradeItem = pStack.getItem();
+        if (!(newUpgradeItem instanceof MaxStorageUpgradeItem)) {
+            return;
+        }
+
+        Item currentUpgradeItem = blockEntity.getUpgradeItem();
 
         if (currentUpgradeItem == newUpgradeItem) {
             pPlayer.displayClientMessage(Component.translatable("client_message.voidminers.upgrades.upgrade_already_applied"), true);
             return;
         }
 
-        int newAddedSlots = 0;
-
-        if (newUpgradeItem.components().get(ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get()) != null) {
-            newAddedSlots = newUpgradeItem.components().get(ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get());
-        } else {
-            return;
-        }
+        int newAddedSlots = newUpgradeItem.components().get(ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get());
 
         if (currentUpgradeItem != Items.AIR) {
             int currentAddedSlots = currentUpgradeItem.components().get(ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get());
@@ -141,6 +130,12 @@ public class MinerControllerBlock extends ColoredBlock implements EntityBlock {
             if (currentAddedSlots > newAddedSlots) {
                 pPlayer.displayClientMessage(Component.translatable("client_message.voidminers.upgrades.max_storage.upgrade_already_applied_is_higher_tier"), true);
                 return;
+            }
+        } else {
+            boolean added = pPlayer.getInventory().add(new ItemStack(currentUpgradeItem));
+            if (!added) {
+                ItemEntity drop = new ItemEntity(pLevel, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), new ItemStack(currentUpgradeItem));
+                pLevel.addFreshEntity(drop);
             }
         }
 
@@ -151,19 +146,20 @@ public class MinerControllerBlock extends ColoredBlock implements EntityBlock {
             pPlayer.setItemInHand(pHand, pStack);
         }
 
-        if (!(currentUpgradeItem == Items.AIR)) {
-            boolean added = pPlayer.getInventory().add(new ItemStack(currentUpgradeItem));
-            if (!added) {
-                ItemEntity drop = new ItemEntity(pLevel, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), new ItemStack(currentUpgradeItem));
-                pLevel.addFreshEntity(drop);
-            }
-        }
-
-        if (blockEntity.getLevel() != null) {
-            blockEntity.getLevel().sendBlockUpdated(pPos, pState, pState, 3);
-        }
-
         pPlayer.displayClientMessage(Component.translatable("client_message.voidminers.upgrades.max_storage.upgrade_applied", newAddedSlots), true);
+    }
+
+    private void handleNoLaserUpgrade(MinerControllerBE blockEntity, Player pPlayer, ItemStack pStack, InteractionHand pHand) {
+        if (blockEntity.hasNoLaserUpgrade) {
+            pPlayer.displayClientMessage(Component.translatable("client_message.voidminers.upgrades.upgrade_already_applied"), true);
+        } else {
+            blockEntity.hasNoLaserUpgrade = true;
+        }
+
+        if (!pPlayer.getAbilities().instabuild) {
+            pStack.shrink(1);
+            pPlayer.setItemInHand(pHand, pStack);
+        }
     }
 
     @Nullable

@@ -345,16 +345,6 @@ ServerEvents.recipes(event => {
 
 Location: `kubejs\startup_scripts`
 
-Example if you don't want to add a custom item:
-```javascript
-const $ModDataComponents = Java.loadClass("net.minimaxi.voidminers.init.ModDataComponents");
-
-ItemEvents.modification(event => {
-  event.modify("minecraft:gold_ingot", item => {
-    item.set($ModDataComponents.MAX_STORAGE_UPGRADE_SLOTS.get(), 5); // change the 5 to the number of slots you want
-  });
-});
-```
 Example if you want to add a custom item:
 ```javascript
 const $MaxStorageUpgradeItem = Java.loadClass("net.minimaxi.voidminers.world.item.MaxStorageUpgradeItem");
